@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 Lab - Encoder & Decoder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        :root {
+            --primary: #6b7280;
+            --primary-dark: #4b5563;
+            --primary-light: #9ca3af;
+            --bg-dark: #111827;
+            --bg-card: #1f2937;
+            --bg-light: #374151;
+            --text: #f9fafb;
+            --text-muted: #9ca3af;
+            --border: #4b5563;
+            --success: #10b981;
+            --error: #ef4444;
+            --info: #3b82f6;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #1f2937 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .logo-icon {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 4px 16px rgba(107, 114, 128, 0.3);
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        
+        .main-content {
+            display: grid;
+            gap: 24px;
+        }
+        
+        .panel {
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .panel-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-light) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .panel-title {
+            font-weight: 700;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .panel-body {
+            padding: 24px;
+        }
+        
+        .converter-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .section-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .text-area {
+            width: 100%;
+            min-height: 200px;
+            padding: 16px;
+            background: var(--bg-dark);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            resize: vertical;
+            transition: all 0.3s;
+        }
+        
+        .text-area:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(107, 114, 128, 0.2);
+        }
+        
+        .text-area::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .action-column {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            padding-top: 40px;
+        }
+        
+        .btn {
+            padding: 14px 24px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 16px rgba(107, 114, 128, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(107, 114, 128, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+        
+        .arrow-icon {
+            font-size: 32px;
+            color: var(--text-muted);
+        }
+        
+        .options-panel {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 24px;
+            border: 1px solid var(--border);
+        }
+        
+        .options-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .option-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+        
+        .option-item label {
+            font-size: 14px;
+            color: var(--text);
+            cursor: pointer;
+        }
+        
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+        }
+        
+        .stat-card {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text);
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+        
+        .stat-unit {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: 4px;
+        }
+        
+        .file-upload {
+            margin-top: 24px;
+        }
+        
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-dark);
+        }
+        
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: var(--bg-light);
+        }
+        
+        .upload-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(107, 114, 128, 0.1);
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        .upload-text {
+            font-size: 16px;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+        
+        .upload-hint {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        
+        .file-info {
+            display: none;
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--bg-light);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        
+        .file-info.active {
+            display: block;
+        }
+        
+        .file-name {
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+        
+        .file-details {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            background: var(--bg-card);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--success);
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @media (max-width: 1024px) {
+            .converter-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-column {
+                flex-direction: row;
+                padding-top: 0;
+                padding: 16px 0;
+            }
+            
+            .btn {
+                width: auto;
+            }
+            
+            .stats-panel {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+            
+            .stats-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">🔐</div>
+                <div>
+                    <h1>Base64 Lab</h1>
+                    <div class="subtitle">Encoder & Decoder for Strings and Files</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <!-- Main Converter Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>🔄</span> Base64 Converter
+                    </div>
+                    <button class="btn btn-secondary" onclick="swapTexts()" style="padding: 8px 16px; width: auto;">
+                        🔄 Swap
+                    </button>
+                </div>
+                <div class="panel-body">
+                    <div class="converter-grid">
+                        <div class="input-section">
+                            <div class="section-label">
+                                <span>📝</span> Plain Text
+                            </div>
+                            <textarea class="text-area" id="plain-text" placeholder="Enter text to encode...">Hello, World!
+
+This is a sample text for Base64 encoding.
+It supports multiple lines and special characters: !@#$%^&*()
+
+Base64 is commonly used for:
+- Email attachments
+- Data URLs
+- API authentication
+- Storing binary data in text format</textarea>
+                        </div>
+                        
+                        <div class="action-column">
+                            <button class="btn btn-primary" onclick="encodeText()">
+                                ➡️ Encode
+                            </button>
+                            <div class="arrow-icon">⇄</div>
+                            <button class="btn btn-secondary" onclick="decodeText()">
+                                ⬅️ Decode
+                            </button>
+                        </div>
+                        
+                        <div class="input-section">
+                            <div class="section-label">
+                                <span>🔐</span> Base64 Encoded
+                            </div>
+                            <textarea class="text-area" id="base64-text" placeholder="Base64 encoded output..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="options-panel">
+                        <div class="options-title">
+                            <span>⚙️</span> Options
+                        </div>
+                        <div class="options-grid">
+                            <div class="option-item">
+                                <input type="checkbox" id="url-safe" checked>
+                                <label for="url-safe">URL-safe encoding</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="checkbox" id="line-wrap">
+                                <label for="line-wrap">Wrap lines (76 chars)</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="checkbox" id="include-padding" checked>
+                                <label for="include-padding">Include padding (=)</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-panel">
+                        <div class="stat-card">
+                            <div class="stat-label">Original Size</div>
+                            <div class="stat-value" id="original-size">0<span class="stat-unit">bytes</span></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Encoded Size</div>
+                            <div class="stat-value" id="encoded-size">0<span class="stat-unit">bytes</span></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Ratio</div>
+                            <div class="stat-value" id="size-ratio">0<span class="stat-unit">%</span></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Characters</div>
+                            <div class="stat-value" id="char-count">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- File Upload Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>📁</span> File Encoder
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="file-upload">
+                        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+                            <div class="upload-icon">📤</div>
+                            <div class="upload-text">Drop files here or click to upload</div>
+                            <div class="upload-hint">Supports images, text files, and binary files</div>
+                            <input type="file" id="file-input" style="display: none;" onchange="handleFileSelect(event)">
+                        </div>
+                        
+                        <div class="file-info" id="file-info">
+                            <div class="file-name" id="file-name">-</div>
+                            <div class="file-details">
+                                <span id="file-size">0 KB</span> • 
+                                <span id="file-type">Unknown type</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 24px;">
+                        <div class="section-label" style="margin-bottom: 12px;">
+                            <span>📄</span> File Output (Base64 Data URL)
+                        </div>
+                        <textarea class="text-area" id="file-output" placeholder="Base64 data URL will appear here..." style="min-height: 120px;"></textarea>
+                    </div>
+                    
+                    <div style="margin-top: 16px; display: flex; gap: 12px;">
+                        <button class="btn btn-secondary" onclick="copyFileOutput()" style="flex: 1;">
+                            📋 Copy Data URL
+                        </button>
+                        <button class="btn btn-secondary" onclick="downloadFileOutput()" style="flex: 1;">
+                            💾 Download as Text
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Examples Panel -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>💡</span> Quick Examples
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="options-grid">
+                        <div class="upload-zone" onclick="loadExample('hello')" style="padding: 20px;">
+                            <div class="upload-text">Hello World</div>
+                            <div class="upload-hint">Simple text example</div>
+                        </div>
+                        <div class="upload-zone" onclick="loadExample('url')" style="padding: 20px;">
+                            <div class="upload-text">URL Encoding</div>
+                            <div class="upload-hint">https://example.com</div>
+                        </div>
+                        <div class="upload-zone" onclick="loadExample('json')" style="padding: 20px;">
+                            <div class="upload-text">JSON Data</div>
+                            <div class="upload-hint">API response example</div>
+                        </div>
+                        <div class="upload-zone" onclick="loadExample('credentials')" style="padding: 20px;">
+                            <div class="upload-text">Basic Auth</div>
+                            <div class="upload-hint">Username:password format</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const plainText = document.getElementById('plain-text');
+        const base64Text = document.getElementById('base64-text');
+        const fileInput = document.getElementById('file-input');
+        const uploadZone = document.getElementById('upload-zone');
+        const fileInfo = document.getElementById('file-info');
+        const fileOutput = document.getElementById('file-output');
+        
+        // Options
+        const urlSafeCheckbox = document.getElementById('url-safe');
+        const lineWrapCheckbox = document.getElementById('line-wrap');
+        const includePaddingCheckbox = document.getElementById('include-padding');
+        
+        // Stats elements
+        const originalSize = document.getElementById('original-size');
+        const encodedSize = document.getElementById('encoded-size');
+        const sizeRatio = document.getElementById('size-ratio');
+        const charCount = document.getElementById('char-count');
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            encodeText();
+            setupDragAndDrop();
+        });
+        
+        // Setup drag and drop
+        function setupDragAndDrop() {
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+            
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('dragover');
+            });
+            
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFile(files[0]);
+                }
+            });
+        }
+        
+        // Encode text to Base64
+        function encodeText() {
+            const text = plainText.value;
+            
+            if (!text) {
+                base64Text.value = '';
+                updateStats(0, 0);
+                return;
+            }
+            
+            try {
+                let encoded = btoa(unescape(encodeURIComponent(text)));
+                
+                // Apply options
+                if (urlSafeCheckbox.checked) {
+                    encoded = encoded.replace(/\+/g, '-').replace(/\//g, '_');
+                }
+                
+                if (!includePaddingCheckbox.checked) {
+                    encoded = encoded.replace(/=/g, '');
+                }
+                
+                if (lineWrapCheckbox.checked) {
+                    encoded = encoded.match(/.{1,76}/g).join('\n');
+                }
+                
+                base64Text.value = encoded;
+                updateStats(text.length, encoded.length);
+                showNotification('Text encoded successfully');
+            } catch (error) {
+                showNotification('Error encoding: ' + error.message);
+            }
+        }
+        
+        // Decode Base64 to text
+        function decodeText() {
+            const encoded = base64Text.value;
+            
+            if (!encoded) {
+                plainText.value = '';
+                return;
+            }
+            
+            try {
+                // Remove line breaks and whitespace
+                let cleanEncoded = encoded.replace(/\s/g, '');
+                
+                // Handle URL-safe encoding
+                if (urlSafeCheckbox.checked) {
+                    cleanEncoded = cleanEncoded.replace(/-/g, '+').replace(/_/g, '/');
+                }
+                
+                // Add padding if needed
+                while (cleanEncoded.length % 4) {
+                    cleanEncoded += '=';
+                }
+                
+                const decoded = decodeURIComponent(escape(atob(cleanEncoded)));
+                plainText.value = decoded;
+                updateStats(decoded.length, encoded.length);
+                showNotification('Text decoded successfully');
+            } catch (error) {
+                showNotification('Error decoding: ' + error.message);
+            }
+        }
+        
+        // Update statistics
+        function updateStats(original, encoded) {
+            originalSize.innerHTML = `${formatBytes(original)}<span class="stat-unit">bytes</span>`;
+            encodedSize.innerHTML = `${formatBytes(encoded)}<span class="stat-unit">bytes</span>`;
+            
+            if (original > 0) {
+                const ratio = Math.round((encoded / original) * 100);
+                sizeRatio.innerHTML = `${ratio}<span class="stat-unit">%</span>`;
+            } else {
+                sizeRatio.innerHTML = `0<span class="stat-unit">%</span>`;
+            }
+            
+            charCount.textContent = encoded.toLocaleString();
+        }
+        
+        // Format bytes
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2));
+        }
+        
+        // Handle file select
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+        
+        // Handle file
+        function handleFile(file) {
+            // Show file info
+            fileInfo.classList.add('active');
+            document.getElementById('file-name').textContent = file.name;
+            document.getElementById('file-size').textContent = formatBytes(file.size) + ' KB';
+            document.getElementById('file-type').textContent = file.type || 'Unknown type';
+            
+            // Read file
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                fileOutput.value = dataUrl;
+                showNotification('File encoded successfully');
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // Copy file output
+        function copyFileOutput() {
+            navigator.clipboard.writeText(fileOutput.value).then(() => {
+                showNotification('Data URL copied to clipboard');
+            });
+        }
+        
+        // Download file output
+        function downloadFileOutput() {
+            const blob = new Blob([fileOutput.value], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'base64-output.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotification('Downloaded as text file');
+        }
+        
+        // Load example
+        function loadExample(type) {
+            let text = '';
+            
+            switch (type) {
+                case 'hello':
+                    text = 'Hello, World!\n\nThis is a Base64 encoding example.\nBase64 is used to encode binary data into ASCII characters.';
+                    break;
+                case 'url':
+                    text = 'https://example.com/api/v1/users?filter=active&sort=name&page=1&limit=25';
+                    break;
+                case 'json':
+                    text = JSON.stringify({
+                        status: "success",
+                        data: {
+                            users: [
+                                { id: 1, name: "John Doe", email: "john@example.com" },
+                                { id: 2, name: "Jane Smith", email: "jane@example.com" }
+                            ],
+                            total: 2,
+                            page: 1
+                        }
+                    }, null, 2);
+                    break;
+                case 'credentials':
+                    text = 'admin:SuperSecret123!';
+                    break;
+            }
+            
+            plainText.value = text;
+            encodeText();
+            showNotification('Example loaded');
+        }
+        
+        // Swap texts
+        function swapTexts() {
+            const temp = plainText.value;
+            plainText.value = base64Text.value;
+            base64Text.value = temp;
+            showNotification('Texts swapped');
+        }
+        
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `<strong>✓</strong> ${message}`;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                notification.style.transition = 'all 0.3s';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+        
+        // Event listeners for options
+        [urlSafeCheckbox, lineWrapCheckbox, includePaddingCheckbox].forEach(checkbox => {
+            checkbox.addEventListener('change', encodeText);
+        });
+    </script>
+</body>
+</html>
